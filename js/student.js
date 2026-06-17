@@ -85,13 +85,23 @@ const StudentModule = {
             return;
         }
 
+        const totalHours = parseInt(document.getElementById('studentTotalHours').value) || 40;
+
+        if (this.currentEditId) {
+            const currentStudent = Storage.getStudentById(this.currentEditId);
+            if (currentStudent && totalHours < currentStudent.usedHours) {
+                App.showToast(`总课时不能小于已用课时（${currentStudent.usedHours}小时）`, 'error');
+                return;
+            }
+        }
+
         const studentData = {
             name: document.getElementById('studentName').value.trim(),
             idCard: document.getElementById('studentIdCard').value.trim(),
             phone: document.getElementById('studentPhone').value.trim(),
             carType: document.getElementById('studentCarType').value,
             enrollDate: document.getElementById('studentEnrollDate').value,
-            totalHours: parseInt(document.getElementById('studentTotalHours').value) || 40
+            totalHours: totalHours
         };
 
         if (this.currentEditId) {

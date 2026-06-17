@@ -234,8 +234,8 @@ const Storage = {
 
     updateStudentUsedHours(studentId) {
         const bookings = this.getBookingsByStudent(studentId);
-        const completedBookings = bookings.filter(b => b.status === 'completed');
-        const usedHours = completedBookings.length;
+        const activeBookings = bookings.filter(b => b.status === 'pending' || b.status === 'completed');
+        const usedHours = activeBookings.length;
         this.updateStudent(studentId, { usedHours });
         return usedHours;
     },
@@ -280,6 +280,7 @@ const Storage = {
         booking.createTime = booking.createTime || new Date().toISOString();
         bookings.push(booking);
         this.set(this.KEYS.BOOKINGS, bookings);
+        this.updateStudentUsedHours(booking.studentId);
         return booking;
     },
 

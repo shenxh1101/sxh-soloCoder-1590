@@ -4,6 +4,7 @@ const App = {
 
     init() {
         Storage.init();
+        Storage.getAllStudents().forEach(s => Storage.updateStudentUsedHours(s.id));
         this.updateCurrentDate();
         this.initTabs();
 
