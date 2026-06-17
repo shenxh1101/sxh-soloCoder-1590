@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>驾校学员管理与约车系统</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="app-header">
+            <div class="header-content">
+                <div class="logo">
+                    <span class="logo-icon">🚗</span>
+                    <h1 class="logo-text">驾校管理系统</h1>
+                </div>
+                <div class="header-info">
+                    <span class="current-date" id="currentDate"></span>
+                </div>
+            </div>
+        </header>
+
+        <nav class="app-nav">
+            <div class="nav-tabs">
+                <button class="nav-tab active" data-tab="students">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-label">学员管理</span>
+                </button>
+                <button class="nav-tab" data-tab="booking">
+                    <span class="nav-icon">📅</span>
+                    <span class="nav-label">约车系统</span>
+                </button>
+                <button class="nav-tab" data-tab="rating">
+                    <span class="nav-icon">⭐</span>
+                    <span class="nav-label">练车评分</span>
+                </button>
+                <button class="nav-tab" data-tab="statistics">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-label">统计分析</span>
+                </button>
+                <button class="nav-tab" data-tab="coaches">
+                    <span class="nav-icon">👨‍✈️</span>
+                    <span class="nav-label">教练排班</span>
+                </button>
+                <button class="nav-tab" data-tab="exams">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-label">考试管理</span>
+                </button>
+                <button class="nav-tab" data-tab="export">
+                    <span class="nav-icon">📤</span>
+                    <span class="nav-label">数据导出</span>
+                </button>
+            </div>
+        </nav>
+
+        <main class="app-main">
+            <section class="tab-content active" id="tab-students">
+                <div class="section-header">
+                    <h2>学员管理</h2>
+                    <button class="btn btn-primary" id="btnAddStudent">
+                        <span>➕</span> 新增学员
+                    </button>
+                </div>
+
+                <div class="search-bar">
+                    <input type="text" id="studentSearch" placeholder="🔍 搜索学员姓名/身份证号/手机号..." class="search-input">
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>姓名</th>
+                                <th>身份证号</th>
+                                <th>手机号</th>
+                                <th>报名车型</th>
+                                <th>报名日期</th>
+                                <th>已用课时</th>
+                                <th>剩余课时</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="tab-content" id="tab-booking">
+                <div class="section-header">
+                    <h2>约车系统</h2>
+                </div>
+
+                <div class="booking-layout">
+                    <div class="booking-form-card">
+                        <h3>预约练车</h3>
+                        <form id="bookingForm">
+                            <div class="form-group">
+                                <label>选择学员</label>
+                                <select id="bookingStudent" required>
+                                    <option value="">请选择学员</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>选择教练</label>
+                                <select id="bookingCoach" required>
+                                    <option value="">请选择教练</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>选择日期</label>
+                                <input type="date" id="bookingDate" required>
+                            </div>
+                            <div class="form-group">
+                                <label>选择时间段</label>
+                                <div class="time-slots" id="timeSlots">
+                                </div>
+                            </div>
+                            <div class="conflict-warning" id="conflictWarning" style="display:none;">
+                                ⚠️ 该时间段教练已有安排或为休息日
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full" id="btnSubmitBooking">
+                                确认预约
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="booking-records-card">
+                        <h3>约车记录</h3>
+                        <div class="booking-filters">
+                            <select id="bookingStatusFilter">
+                                <option value="all">全部状态</option>
+                                <option value="pending">待完成</option>
+                                <option value="completed">已完成</option>
+                                <option value="cancelled">已取消</option>
+                            </select>
+                        </div>
+                        <div class="booking-list" id="bookingList">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-content" id="tab-rating">
+                <div class="section-header">
+                    <h2>练车评分</h2>
+                </div>
+
+                <div class="rating-layout">
+                    <div class="rating-form-card">
+                        <h3>学员评分</h3>
+                        <form id="ratingForm">
+                            <div class="form-group">
+                                <label>选择已完成约车</label>
+                                <select id="ratingBooking" required>
+                                    <option value="">请选择约车记录</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>评分</label>
+                                <div class="star-rating" id="starRating">
+                                    <span class="star" data-value="1">☆</span>
+                                    <span class="star" data-value="2">☆</span>
+                                    <span class="star" data-value="3">☆</span>
+                                    <span class="star" data-value="4">☆</span>
+                                    <span class="star" data-value="5">☆</span>
+                                </div>
+                                <input type="hidden" id="ratingStars" value="0">
+                            </div>
+                            <div class="form-group">
+                                <label>评语</label>
+                                <textarea id="ratingComment" rows="4" placeholder="请输入评语..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-full">
+                                提交评分
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="rating-records-card">
+                        <h3>评分记录</h3>
+                        <div class="rating-list" id="ratingList">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-content" id="tab-statistics">
+                <div class="section-header">
+                    <h2>统计分析</h2>
+                </div>
+
+                <div class="stats-overview">
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statTotalStudents">0</div>
+                            <div class="stat-label">总学员数</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">📅</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statTotalBookings">0</div>
+                            <div class="stat-label">总约车次数</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⏱️</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statTotalHours">0</div>
+                            <div class="stat-label">总练车时长(小时)</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">⭐</div>
+                        <div class="stat-info">
+                            <div class="stat-value" id="statAvgRating">0</div>
+                            <div class="stat-label">平均评分</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats-detail">
+                    <h3>学员课时详情</h3>
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>学员姓名</th>
+                                    <th>报名车型</th>
+                                    <th>总课时</th>
+                                    <th>已用课时</th>
+                                    <th>剩余课时</th>
+                                    <th>完成进度</th>
+                                </tr>
+                            </thead>
+                            <tbody id="statsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tab-content" id="tab-coaches">
+                <div class="section-header">
+                    <h2>教练排班</h2>
+                </div>
+
+                <div class="coaches-grid" id="coachesGrid">
+                </div>
+
+                <div class="rest-day-manager" id="restDayManager" style="display:none;">
+                    <h3 id="restDayCoachName">教练休息日设置</h3>
+                    <div class="rest-day-controls">
+                        <input type="date" id="restDayDate">
+                        <button class="btn btn-primary" id="btnAddRestDay">添加休息日</button>
+                    </div>
+                    <div class="rest-day-list" id="restDayList">
+                    </div>
+                    <button class="btn btn-secondary" id="btnCloseRestDay">返回</button>
+                </div>
+            </section>
+
+            <section class="tab-content" id="tab-exams">
+                <div class="section-header">
+                    <h2>考试管理</h2>
+                    <button class="btn btn-primary" id="btnAddExam">
+                        <span>➕</span> 新增考试预约
+                    </button>
+                </div>
+
+                <div class="exam-filters">
+                    <select id="examSubjectFilter">
+                        <option value="all">全部科目</option>
+                        <option value="subject2">科目二</option>
+                        <option value="subject3">科目三</option>
+                    </select>
+                    <select id="examStatusFilter">
+                        <option value="all">全部状态</option>
+                        <option value="scheduled">已预约</option>
+                        <option value="passed">已通过</option>
+                        <option value="failed">未通过</option>
+                    </select>
+                </div>
+
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>学员姓名</th>
+                                <th>考试科目</th>
+                                <th>考试日期</th>
+                                <th>状态</th>
+                                <th>成绩备注</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="examTableBody">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="tab-content" id="tab-export">
+                <div class="section-header">
+                    <h2>数据导出</h2>
+                </div>
+
+                <div class="export-cards">
+                    <div class="export-card">
+                        <div class="export-icon">📋</div>
+                        <h3>学员信息表</h3>
+                        <p>导出所有学员的基本信息，包括姓名、身份证号、手机号、车型等。</p>
+                        <button class="btn btn-primary" id="btnExportStudents">
+                            导出学员信息
+                        </button>
+                    </div>
+
+                    <div class="export-card">
+                        <div class="export-icon">📊</div>
+                        <h3>课时统计表</h3>
+                        <p>导出所有学员的课时统计信息，包括已用课时、剩余课时等。</p>
+                        <button class="btn btn-primary" id="btnExportHours">
+                            导出课时统计
+                        </button>
+                    </div>
+
+                    <div class="export-card">
+                        <div class="export-icon">📅</div>
+                        <h3>约车记录表</h3>
+                        <p>导出所有约车记录，包括学员、教练、日期、时间段、状态等。</p>
+                        <button class="btn btn-primary" id="btnExportBookings">
+                            导出约车记录
+                        </button>
+                    </div>
+
+                    <div class="export-card">
+                        <div class="export-icon">📝</div>
+                        <h3>考试成绩表</h3>
+                        <p>导出所有考试记录，包括学员、科目、日期、成绩等。</p>
+                        <button class="btn btn-primary" id="btnExportExams">
+                            导出考试成绩
+                        </button>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div class="modal" id="studentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="studentModalTitle">新增学员</h3>
+                <button class="modal-close" id="closeStudentModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="studentForm">
+                    <input type="hidden" id="studentId">
+                    <div class="form-group">
+                        <label>姓名 *</label>
+                        <input type="text" id="studentName" required placeholder="请输入姓名">
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>身份证号 *</label>
+                            <input type="text" id="studentIdCard" required placeholder="18位身份证号" maxlength="18">
+                        </div>
+                        <div class="form-group">
+                            <label>手机号 *</label>
+                            <input type="tel" id="studentPhone" required placeholder="11位手机号" maxlength="11">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>报名车型 *</label>
+                            <select id="studentCarType" required>
+                                <option value="C1">C1 (手动挡)</option>
+                                <option value="C2">C2 (自动挡)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>报名日期 *</label>
+                            <input type="date" id="studentEnrollDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>总课时</label>
+                        <input type="number" id="studentTotalHours" value="40" min="1">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="cancelStudentModal">取消</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="examModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="examModalTitle">新增考试预约</h3>
+                <button class="modal-close" id="closeExamModal">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="examForm">
+                    <input type="hidden" id="examId">
+                    <div class="form-group">
+                        <label>学员 *</label>
+                        <select id="examStudent" required>
+                            <option value="">请选择学员</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>考试科目 *</label>
+                            <select id="examSubject" required>
+                                <option value="subject2">科目二</option>
+                                <option value="subject3">科目三</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>考试日期 *</label>
+                            <input type="date" id="examDate" required>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>考试状态</label>
+                        <select id="examStatus">
+                            <option value="scheduled">已预约</option>
+                            <option value="passed">已通过</option>
+                            <option value="failed">未通过</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>成绩备注</label>
+                        <textarea id="examResult" rows="3" placeholder="请输入成绩备注..."></textarea>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="cancelExamModal">取消</button>
+                        <button type="submit" class="btn btn-primary">保存</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="js/storage.js"></script>
+    <script src="js/student.js"></script>
+    <script src="js/booking.js"></script>
+    <script src="js/rating.js"></script>
+    <script src="js/statistics.js"></script>
+    <script src="js/coach.js"></script>
+    <script src="js/exam.js"></script>
+    <script src="js/export.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>
